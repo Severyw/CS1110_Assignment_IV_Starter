@@ -153,6 +153,7 @@ void success_file_replacing() {
     std::ifstream report1("./test_files/report_1");
     std::string report_text_1 = std::string{std::istreambuf_iterator<char>(report1), std::istreambuf_iterator<char>()};
     require(error.str().empty(), "error isn't empty");
+    error.str("");
     int returned_value_2 = inventory::run("./test_files/config.json", "./test_files/events_test_2.csv", "./test_files/report_1", error);
     require(returned_value_2 == 0, "return of valid file is not 0");
     std::ifstream report2("./test_files/report_1");
@@ -166,12 +167,15 @@ void unexisting_files_test() {
     inventory::run("./test_files/config.json", "./test_files/events_test_1.csv", "./test_files/report_2", error);
     std::ifstream report1("./test_files/report_2");
     std::string report_text_1 = std::string{std::istreambuf_iterator<char>(report1), std::istreambuf_iterator<char>()};
+    require(!report_text_1.empty(), "a valid request is empty");
+    error.str("");
     int returned_value_2 = inventory::run("./test_files/cool.json", "./test_files/events_test_1.csv", "./test_files/report_2", error);
     std::ifstream report2("./test_files/report_2");
     std::string report_text_2 = std::string{std::istreambuf_iterator<char>(report2), std::istreambuf_iterator<char>()};
     require(returned_value_2 == 1, "return of request with unexisting file is not 1");
     require(!error.str().empty(), "error isn't empty");
     require(report_text_1 == report_text_2, "run with unexisting file changes report");
+    error.str("");
     int returned_value_3 = inventory::run("./test_files/config.json", "./test_files/cool", "./test_files/report_2", error);
     std::ifstream report3("./test_files/report_2");
     std::string report_text_3 = std::string{std::istreambuf_iterator<char>(report3), std::istreambuf_iterator<char>()};
@@ -185,7 +189,9 @@ void invalid_log() {
     inventory::run("./test_files/config.json", "./test_files/events_test_1.csv", "./test_files/report_3", error);
     std::ifstream report1("./test_files/report_3");
     std::string report_text_1 = std::string{std::istreambuf_iterator<char>(report1), std::istreambuf_iterator<char>()};
-    int returned_value_2 = inventory::run("./test_files/config.json", "./test_file/conflict.csv", "./test_files/report_3", error);
+    require(!report_text_1.empty(), "a valid request is empty");
+    error.str("");
+    int returned_value_2 = inventory::run("./test_files/config.json", "./test_files/conflict.csv", "./test_files/report_3", error);
     std::ifstream report2("./test_files/report_3");
     std::string report_text_2 = std::string{std::istreambuf_iterator<char>(report2), std::istreambuf_iterator<char>()};
     require(returned_value_2 == 1, "return of request with invalid file is not 1");
