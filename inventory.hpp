@@ -10,6 +10,19 @@
 
 namespace inventory {
 
+enum Operation {RECEIVE, MOVE, ISSUE};
+
+struct Event {
+    Operation op;
+    std::string sku, from, to;
+    std::int64_t qty;
+
+    bool operator==(const Event& other) const {
+        return op == other.op && sku == other.sku && from == other.from &&
+               to == other.to && qty == other.qty;
+    }
+};
+
 struct Config {
     std::int64_t max_stock;
 };
