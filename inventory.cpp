@@ -116,8 +116,10 @@ Report replay(std::istream& input , const Config& config) {
         std::string from = check_str(start, line);
         std::string to = check_str(start, line);
 
-        pos = line.find(',', start);
-        std::string qty_str = line.substr(start, pos - start);
+        if (line.find(',', start) != std::string::npos) {
+            throw std::runtime_error(std::string("Line ") + std::to_string(line_number) + ": Invalid row: expected exactly 6 fields");
+        }
+        std::string qty_str = line.substr(start);
         std::int64_t qty = 0;
         if (qty_str.empty() || qty_str[0] == '0') throw std::runtime_error(std::string("Line ") + std::to_string(line_number) + ": Invalid row: qty must be a decimal integer without leading zeros");
         for (char &d : qty_str) {
